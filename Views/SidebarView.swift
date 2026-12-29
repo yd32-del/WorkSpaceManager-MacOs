@@ -15,6 +15,7 @@ struct SidebarView: View {
 
     let onCreateWorkspace: () -> Void
     let onOpenSettings: () -> Void
+    let onDeleteWorkspace: (Workspace) -> Void
 
     var body: some View {
 
@@ -34,23 +35,30 @@ struct SidebarView: View {
             List(selection: $selection) {
 
                 ForEach(workspaces) { workspace in
-
-                    HStack(spacing: 12) {
-
-                        Image(systemName: "rectangle.3.group")
-                            .foregroundStyle(.secondary)
-
+                    HStack(spacing: 10) {
+                        // Workspace information
                         VStack(alignment: .leading, spacing: 4) {
-
                             Text(workspace.name)
-                                .fontWeight(.medium)
+                                .font(.headline)
 
                             Text("\(workspace.windows.count) applications")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+
+                        Spacer()
+
+                        // Delete button
+                        Button(role: .destructive) {
+                            onDeleteWorkspace(workspace)
+                        } label: {
+                            Image(systemName: "trash")
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.borderless)
+                        .help("Delete workspace")
                     }
-                    .padding(.vertical, 5)
+                    .padding(.vertical, 6)
                     .tag(workspace.id)
                 }
             }

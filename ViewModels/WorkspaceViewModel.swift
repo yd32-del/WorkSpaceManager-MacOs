@@ -62,8 +62,15 @@ final class WorkspaceViewModel: ObservableObject {
         )
     ]
 
-    func createWorkspace() {
-        print("Create workspace")
+    func createWorkspace(name: String = "New Workspace") -> Workspace {
+        let newWorkspace = Workspace(
+            name: name,
+            windows: []
+        )
+
+        workspaces.append(newWorkspace)
+
+        return newWorkspace
     }
 
     func restoreWorkspace(_ workspace: Workspace) {
@@ -76,6 +83,10 @@ final class WorkspaceViewModel: ObservableObject {
 
     func deleteWorkspace(_ workspace: Workspace) {
         workspaces.removeAll { $0.id == workspace.id }
+    }
+    
+    func saveWorkspace(_ workspace: Workspace) {
+        print("Save: \(workspace.name)")
     }
 
     func duplicateWorkspace(_ workspace: Workspace) {

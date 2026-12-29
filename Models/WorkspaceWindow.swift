@@ -20,4 +20,5 @@ struct WorkspaceWindow: Identifiable {
     var y: CGFloat
     var width: CGFloat
     var height: CGFloat
+    var zIndex: Int
 }

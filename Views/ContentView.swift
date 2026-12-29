@@ -10,7 +10,7 @@ import SwiftUI
 
 struct ContentView: View {
 
-    @StateObject private var viewModel = WorkspaceViewModel()
+    @EnvironmentObject var viewModel: WorkspaceViewModel
 
     @State private var selectedWorkspaceID: UUID? = nil
 
@@ -30,10 +30,20 @@ struct ContentView: View {
                 workspaces: viewModel.workspaces,
                 selection: $selectedWorkspaceID,
                 onCreateWorkspace: {
-                    viewModel.createWorkspace()
+                    let newWorkspace = viewModel.createWorkspace()
+                    selectedWorkspaceID = newWorkspace.id
                 },
                 onOpenSettings: {
                     print("Open settings")
+                },
+                onDeleteWorkspace: { workspace in
+                    viewModel.deleteWorkspace(workspace)
+
+                    // If the deleted workspace was selected,
+                    // select another workspace.
+                    if selectedWorkspaceID == workspace.id {
+                        selectedWorkspaceID = viewModel.workspaces.first?.id
+                    }
                 }
             )
             .frame(minWidth: 220, idealWidth: 300)
@@ -119,4 +129,5 @@ struct ContentView: View {
 
 #Preview {
     ContentView()
+            .environmentObject(WorkspaceViewModel())
 }
