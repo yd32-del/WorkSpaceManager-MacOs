@@ -9,42 +9,73 @@ import SwiftUI
 
 struct SidebarView: View {
 
-    @Binding var selection: SidebarDestination?
+    let workspaces: [Workspace]
+
+    @Binding var selection: UUID?
 
     let onCreateWorkspace: () -> Void
+    let onOpenSettings: () -> Void
 
     var body: some View {
 
-        List(selection: $selection) {
+        VStack(alignment: .leading, spacing: 16) {
 
-            Section {
+            HStack {
+                Image(systemName: "square.grid.2x2.fill")
+                    .foregroundStyle(.blue)
 
-                Label("All Workspaces", systemImage: "square.grid.2x2")
-                    .tag(SidebarDestination.allWorkspaces)
-
+                Text("Workspaces")
+                    .font(.title2)
+                    .fontWeight(.bold)
             }
+            .padding(.horizontal, 16)
+            .padding(.top, 20)
 
-            Section("Categories") {
+            List(selection: $selection) {
 
-                ForEach(WorkspaceCategory.allCases) { category in
+                ForEach(workspaces) { workspace in
 
-                    Label(category.title, systemImage: category.icon)
-                        .tag(SidebarDestination.category(category))
+                    HStack(spacing: 12) {
+
+                        Image(systemName: "rectangle.3.group")
+                            .foregroundStyle(.secondary)
+
+                        VStack(alignment: .leading, spacing: 4) {
+
+                            Text(workspace.name)
+                                .fontWeight(.medium)
+
+                            Text("\(workspace.windows.count) applications")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(.vertical, 5)
+                    .tag(workspace.id)
                 }
             }
+            .listStyle(.sidebar)
 
-            Section {
+            Button(action: onCreateWorkspace) {
 
-                Button(action: onCreateWorkspace) {
-                    Label("New Workspace", systemImage: "plus")
-                }
-                .buttonStyle(.plain)
+                Label("New Workspace", systemImage: "plus")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.bordered)
+            .padding(.horizontal, 16)
+
+            Divider()
+
+            Button(action: onOpenSettings) {
 
                 Label("Settings", systemImage: "gearshape")
-                    .tag(SidebarDestination.settings)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .buttonStyle(.plain)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 16)
         }
-        .listStyle(.sidebar)
-        .navigationTitle("Workspaces")
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.regularMaterial)
     }
 }

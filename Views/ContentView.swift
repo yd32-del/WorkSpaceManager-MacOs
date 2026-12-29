@@ -5,100 +5,115 @@
 //  Created by Kyle Cheong on 29/12/2026.
 //
 
+
 import SwiftUI
 
 struct ContentView: View {
 
     @StateObject private var viewModel = WorkspaceViewModel()
 
-    @State private var selection: SidebarDestination? = .allWorkspaces
+    @State private var selectedWorkspaceID: UUID? = nil
 
-    private var currentDestination: SidebarDestination {
-        selection ?? .allWorkspaces
-    }
-
-    private var displayedWorkspaces: [Workspace] {
-
-        switch currentDestination {
-
-        case .allWorkspaces:
-            return viewModel.workspaces
-
-        case .category(let category):
-            return viewModel.workspaces.filter {
-                $0.category == category
-            }
-
-        case .settings:
-            return []
-        }
-    }
-
-    private var pageTitle: String {
-
-        switch currentDestination {
-
-        case .allWorkspaces:
-            return "All Workspaces"
-
-        case .category(let category):
-            return category.title
-
-        case .settings:
-            return "Settings"
+    private var selectedWorkspace: Workspace? {
+        viewModel.workspaces.first {
+            $0.id == selectedWorkspaceID
         }
     }
 
     var body: some View {
 
-        NavigationSplitView {
+        HSplitView {
+
+            // MARK: Sidebar
 
             SidebarView(
-                selection: $selection,
+                workspaces: viewModel.workspaces,
+                selection: $selectedWorkspaceID,
                 onCreateWorkspace: {
                     viewModel.createWorkspace()
+                },
+                onOpenSettings: {
+                    print("Open settings")
                 }
             )
-            .navigationSplitViewColumnWidth(
-                min: 180,
-                ideal: 210,
-                max: 260
-            )
+            .frame(minWidth: 220, idealWidth: 300)
 
-        } detail: {
+            // MARK: Main Content
 
-            if currentDestination == .settings {
+            Group {
 
-                Text("Settings")
-                    .font(.largeTitle)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                if let workspace = selectedWorkspace {
 
-            } else {
+                    ScrollView {
 
-                WorkspaceListView(
-                    title: pageTitle,
-                    workspaces: displayedWorkspaces,
+                        VStack(alignment: .leading, spacing: 28) {
 
-                    onRestore: {
-                        viewModel.restoreWorkspace($0)
-                    },
+                            // Header
 
-                    onEdit: {
-                        viewModel.editWorkspace($0)
-                    },
+                            HStack {
 
-                    onDuplicate: {
-                        viewModel.duplicateWorkspace($0)
-                    },
+                                VStack(alignment: .leading, spacing: 5) {
 
-                    onDelete: {
-                        viewModel.deleteWorkspace($0)
+                                    Text(workspace.name)
+                                        .font(.largeTitle)
+                                        .fontWeight(.bold)
+
+                                    Text("Workspace configuration")
+                                        .foregroundStyle(.secondary)
+                                }
+
+                                Spacer()
+
+                                Button {
+                                    viewModel.editWorkspace(workspace)
+                                } label: {
+                                    Label("Edit", systemImage: "pencil")
+                                }
+                                .buttonStyle(.bordered)
+
+                                Button {
+                                    viewModel.restoreWorkspace(workspace)
+                                } label: {
+                                    Label("Restore", systemImage: "play.fill")
+                                }
+                                .buttonStyle(.borderedProminent)
+                            }
+
+                            // Desktop Preview
+
+                            WorkspacePreviewView(
+                                workspace: workspace
+                            )
+
+                            // Application List
+
+                            WorkspaceApplicationsView(
+                                workspace: workspace
+                            )
+                        }
+                        .padding(28)
                     }
-                )
+
+                } else {
+
+                    ContentUnavailableView(
+                        "No Workspace Selected",
+                        systemImage: "rectangle.3.group",
+                        description: Text(
+                            "Select a workspace or create a new one."
+                        )
+                    )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            }
+            .frame(minWidth: 500, maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(minWidth: 1000, minHeight: 650)
+        .onAppear {
+            if selectedWorkspaceID == nil {
+                selectedWorkspaceID = viewModel.workspaces.first?.id
             }
         }
-        .navigationSplitViewStyle(.balanced)
-        .frame(minWidth: 850, minHeight: 550)
     }
 }
 
