@@ -7,14 +7,105 @@
 
 import SwiftUI
 import Combine
-import SwiftUI
-import Combine
+
 
 @MainActor
 final class WorkspaceViewModel: ObservableObject {
+    
+    private let persistence = WorkspacePersistenceService()
 
-    @Published var workspaces: [Workspace] = [
+    @Published var workspaces: [Workspace] = []
 
+    init() {
+
+        do {
+            // Attempt to load previously saved workspaces
+            if let savedWorkspaces = try persistence.load() {
+                workspaces = savedWorkspaces
+                print("Loaded \(workspaces.count) workspaces.")
+            } else {
+                // First application launch: use dummy data
+                workspaces = Self.sampleWorkspaces
+                persistWorkspaces()
+            }
+
+        } catch {
+            print("Failed to load workspaces: \(error)")
+            workspaces = Self.sampleWorkspaces
+        }
+    }
+
+    private func persistWorkspaces() {
+
+        do {
+            try persistence.save(workspaces)
+            print("Workspaces persisted successfully.")
+
+        } catch {
+            print("Failed to persist workspaces: \(error)")
+        }
+    }
+
+    func createWorkspace(name: String = "New Workspace") -> Workspace {
+        let newWorkspace = Workspace(
+            name: name,
+            windows: []
+        )
+
+        workspaces.append(newWorkspace)
+        
+        persistWorkspaces()
+        return newWorkspace
+    }
+
+    func restoreWorkspace(_ workspace: Workspace) {
+        print("Restore: \(workspace.name)")
+    }
+
+    func editWorkspace(_ workspace: Workspace) {
+        print("Edit: \(workspace.name)")
+    }
+
+    func deleteWorkspace(_ workspace: Workspace) {
+        workspaces.removeAll { $0.id == workspace.id }
+        persistWorkspaces()
+    }
+
+    func saveWorkspace(_ workspace: Workspace) {
+
+        // Find the workspace we want to update
+        guard let index = workspaces.firstIndex(
+            where: { $0.id == workspace.id }
+        ) else {
+            print("Workspace not found.")
+            return
+        }
+
+        // Capture all currently visible windows
+        let capturedWindows = WindowCaptureService.captureWindows()
+
+        // Replace the existing window configuration
+        workspaces[index].windows = capturedWindows
+        persistWorkspaces()
+
+        print("""
+        Workspace saved successfully!
+        Name: \(workspaces[index].name)
+        Windows captured: \(capturedWindows.count)
+        """)
+    }
+
+    func duplicateWorkspace(_ workspace: Workspace) {
+        let copy = Workspace(
+            name: "\(workspace.name) Copy",
+            windows: workspace.windows
+        )
+
+        workspaces.append(copy)
+        persistWorkspaces()
+    }
+    
+    private static let sampleWorkspaces: [Workspace] = [
         Workspace(
             name: "Development",
             windows: [
@@ -75,58 +166,4 @@ final class WorkspaceViewModel: ObservableObject {
             ]
         )
     ]
-
-    func createWorkspace(name: String = "New Workspace") -> Workspace {
-        let newWorkspace = Workspace(
-            name: name,
-            windows: []
-        )
-
-        workspaces.append(newWorkspace)
-        return newWorkspace
-    }
-
-    func restoreWorkspace(_ workspace: Workspace) {
-        print("Restore: \(workspace.name)")
-    }
-
-    func editWorkspace(_ workspace: Workspace) {
-        print("Edit: \(workspace.name)")
-    }
-
-    func deleteWorkspace(_ workspace: Workspace) {
-        workspaces.removeAll { $0.id == workspace.id }
-    }
-
-    func saveWorkspace(_ workspace: Workspace) {
-
-        // Find the workspace we want to update
-        guard let index = workspaces.firstIndex(
-            where: { $0.id == workspace.id }
-        ) else {
-            print("Workspace not found.")
-            return
-        }
-
-        // Capture all currently visible windows
-        let capturedWindows = WindowCaptureService.captureWindows()
-
-        // Replace the existing window configuration
-        workspaces[index].windows = capturedWindows
-
-        print("""
-        Workspace saved successfully!
-        Name: \(workspaces[index].name)
-        Windows captured: \(capturedWindows.count)
-        """)
-    }
-
-    func duplicateWorkspace(_ workspace: Workspace) {
-        let copy = Workspace(
-            name: "\(workspace.name) Copy",
-            windows: workspace.windows
-        )
-
-        workspaces.append(copy)
-    }
 }

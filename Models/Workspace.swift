@@ -1,6 +1,6 @@
 import Foundation
 
-struct Workspace: Identifiable {
+struct Workspace: Identifiable, Codable {
 
     let id: UUID
     var name: String
