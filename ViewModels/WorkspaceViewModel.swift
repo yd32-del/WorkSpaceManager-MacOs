@@ -13,6 +13,7 @@ import Combine
 final class WorkspaceViewModel: ObservableObject {
     
     private let persistence = WorkspacePersistenceService()
+    private let restoration = WindowRestorationService()
 
     @Published var workspaces: [Workspace] = []
 
@@ -58,10 +59,10 @@ final class WorkspaceViewModel: ObservableObject {
         return newWorkspace
     }
 
+   
     func restoreWorkspace(_ workspace: Workspace) {
-        print("Restore: \(workspace.name)")
+        restoration.restore(workspace: workspace)
     }
-
     func editWorkspace(_ workspace: Workspace) {
         print("Edit: \(workspace.name)")
     }
@@ -83,7 +84,18 @@ final class WorkspaceViewModel: ObservableObject {
 
         // Capture all currently visible windows
         let capturedWindows = WindowCaptureService.captureWindows()
+        
+        guard !capturedWindows.isEmpty else {
 
+            print("""
+            Workspace save cancelled.
+            No accessible windows were captured.
+            Previous configuration preserved.
+            """)
+
+            return
+        }
+        
         // Replace the existing window configuration
         workspaces[index].windows = capturedWindows
         persistWorkspaces()
@@ -105,6 +117,7 @@ final class WorkspaceViewModel: ObservableObject {
         persistWorkspaces()
     }
     
+    // Sample Dummy Data
     private static let sampleWorkspaces: [Workspace] = [
         Workspace(
             name: "Development",
