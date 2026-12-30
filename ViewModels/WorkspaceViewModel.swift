@@ -83,15 +83,17 @@ final class WorkspaceViewModel: ObservableObject {
         print("Workspace renamed to: \(trimmedName)")
     }
 
-    func createWorkspace(name: String = "New Workspace") -> Workspace {
+    func createWorkspace(name: String? = nil) -> Workspace {
+
         let newWorkspace = Workspace(
-            name: name,
+            name: name ?? generateWorkspaceName(),
             windows: []
         )
 
         workspaces.append(newWorkspace)
-        
+
         persistWorkspaces()
+
         return newWorkspace
     }
 
@@ -142,6 +144,46 @@ final class WorkspaceViewModel: ObservableObject {
         Windows captured: \(capturedWindows.count)
         """)
     }
+    
+    // MARK: - Save As New Workspace
+
+    @discardableResult
+    func saveAsNewWorkspace() -> Workspace? {
+
+        // Capture the current desktop configuration.
+        let capturedWindows = WindowCaptureService.captureWindows()
+
+        // Prevent creating an empty workspace if capture fails.
+        guard !capturedWindows.isEmpty else {
+
+            print("No windows captured. Workspace creation cancelled.")
+
+            return nil
+        }
+
+        // Generate a unique default workspace name.
+        let name = generateWorkspaceName()
+
+        // Create workspace with captured windows.
+        let newWorkspace = Workspace(
+            name: name,
+            windows: capturedWindows
+        )
+
+        // Add to published workspace collection.
+        workspaces.append(newWorkspace)
+
+        // Save to JSON.
+        persistWorkspaces()
+
+        print("""
+        New workspace created!
+        Name: \(newWorkspace.name)
+        Windows captured: \(capturedWindows.count)
+        """)
+
+        return newWorkspace
+    }
 
     func duplicateWorkspace(_ workspace: Workspace) {
         let copy = Workspace(
@@ -153,6 +195,34 @@ final class WorkspaceViewModel: ObservableObject {
         persistWorkspaces()
     }
     
+
+    //Creates a New workspace name
+    private func generateWorkspaceName() -> String {
+
+        let baseName = "New Workspace"
+
+        let existingNames = Set(
+            workspaces.map { $0.name.lowercased() }
+        )
+
+        // Use the default name if available.
+        if !existingNames.contains(baseName.lowercased()) {
+
+            return baseName
+        }
+
+        // Find the next available number.
+        var number = 2
+
+        while existingNames.contains(
+            "\(baseName) \(number)".lowercased()
+        ) {
+
+            number += 1
+        }
+
+        return "\(baseName) \(number)"
+    }
     // Sample Dummy Data
     private static let sampleWorkspaces: [Workspace] = [
         Workspace(
