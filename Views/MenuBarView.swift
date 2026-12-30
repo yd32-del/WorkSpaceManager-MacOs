@@ -13,27 +13,52 @@ struct MenuBarView: Scene {
 
     var body: some Scene {
 
-        MenuBarExtra("WorkspaceManager",
-                     systemImage: "square.stack.3d.up") {
+        MenuBarExtra(
+            "WorkspaceManager",
+            systemImage: "square.stack.3d.up"
+        ) {
 
-            // Save Workspace submenu
+            // MARK: - Save Workspace
+
             Menu("Save Workspace") {
 
+                // Save to a new workspace.
+                Button {
+
+                    viewModel.saveAsNewWorkspace()
+
+                } label: {
+
+                    Label(
+                        "New Workspace",
+                        systemImage: "plus"
+                    )
+                }
+
+                // Only show divider if existing workspaces exist.
+                if !viewModel.workspaces.isEmpty {
+
+                    Divider()
+                }
+
+                // Save to an existing workspace.
                 ForEach(viewModel.workspaces) { workspace in
 
                     Button(workspace.name) {
+
                         viewModel.saveWorkspace(workspace)
                     }
                 }
             }
-            .disabled(viewModel.workspaces.isEmpty)
 
-            // Load Workspace submenu
+            // MARK: - Load Workspace
+
             Menu("Load Workspace") {
 
                 ForEach(viewModel.workspaces) { workspace in
 
                     Button(workspace.name) {
+
                         viewModel.restoreWorkspace(workspace)
                     }
                 }
@@ -42,7 +67,10 @@ struct MenuBarView: Scene {
 
             Divider()
 
+            // MARK: - Open Application
+
             Button("Open WorkspaceManager") {
+
                 NSApp.activate(ignoringOtherApps: true)
             }
         }
