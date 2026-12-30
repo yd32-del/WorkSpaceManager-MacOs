@@ -7,6 +7,8 @@
 
 import SwiftUI
 import Combine
+import SwiftUI
+import Combine
 
 @MainActor
 final class WorkspaceViewModel: ObservableObject {
@@ -16,23 +18,29 @@ final class WorkspaceViewModel: ObservableObject {
         Workspace(
             name: "Development",
             windows: [
+
                 WorkspaceWindow(
                     applicationName: "VS Code",
                     bundleIdentifier: "com.microsoft.VSCode",
                     description: "Code Editor",
-                    x: 0, y: 0, width: 0.7, height: 1
+                    x: 0, y: 0, width: 0.7, height: 1,
+                    zIndex: 0
                 ),
+
                 WorkspaceWindow(
                     applicationName: "Terminal",
                     bundleIdentifier: "com.apple.Terminal",
                     description: "Command Line",
-                    x: 0.7, y: 0, width: 0.3, height: 0.5
+                    x: 0.7, y: 0, width: 0.3, height: 0.5,
+                    zIndex: 1
                 ),
+
                 WorkspaceWindow(
                     applicationName: "Chrome",
                     bundleIdentifier: "com.google.Chrome",
                     description: "Documentation",
-                    x: 0.7, y: 0.5, width: 0.3, height: 0.5
+                    x: 0.7, y: 0.5, width: 0.3, height: 0.5,
+                    zIndex: 2
                 )
             ]
         ),
@@ -40,23 +48,29 @@ final class WorkspaceViewModel: ObservableObject {
         Workspace(
             name: "Productivity",
             windows: [
+
                 WorkspaceWindow(
                     applicationName: "Safari",
                     bundleIdentifier: "com.apple.Safari",
                     description: "Web browsing",
-                    x: 0, y: 0, width: 0.65, height: 1
+                    x: 0, y: 0, width: 0.65, height: 1,
+                    zIndex: 0
                 ),
+
                 WorkspaceWindow(
                     applicationName: "Calendar",
                     bundleIdentifier: "com.apple.iCal",
                     description: "Schedule",
-                    x: 0.65, y: 0, width: 0.35, height: 0.5
+                    x: 0.65, y: 0, width: 0.35, height: 0.5,
+                    zIndex: 1
                 ),
+
                 WorkspaceWindow(
                     applicationName: "Notes",
                     bundleIdentifier: "com.apple.Notes",
                     description: "Notes",
-                    x: 0.65, y: 0.5, width: 0.35, height: 0.5
+                    x: 0.65, y: 0.5, width: 0.35, height: 0.5,
+                    zIndex: 2
                 )
             ]
         )
@@ -69,7 +83,6 @@ final class WorkspaceViewModel: ObservableObject {
         )
 
         workspaces.append(newWorkspace)
-
         return newWorkspace
     }
 
@@ -84,9 +97,28 @@ final class WorkspaceViewModel: ObservableObject {
     func deleteWorkspace(_ workspace: Workspace) {
         workspaces.removeAll { $0.id == workspace.id }
     }
-    
+
     func saveWorkspace(_ workspace: Workspace) {
-        print("Save: \(workspace.name)")
+
+        // Find the workspace we want to update
+        guard let index = workspaces.firstIndex(
+            where: { $0.id == workspace.id }
+        ) else {
+            print("Workspace not found.")
+            return
+        }
+
+        // Capture all currently visible windows
+        let capturedWindows = WindowCaptureService.captureWindows()
+
+        // Replace the existing window configuration
+        workspaces[index].windows = capturedWindows
+
+        print("""
+        Workspace saved successfully!
+        Name: \(workspaces[index].name)
+        Windows captured: \(capturedWindows.count)
+        """)
     }
 
     func duplicateWorkspace(_ workspace: Workspace) {
