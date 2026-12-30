@@ -46,6 +46,42 @@ final class WorkspaceViewModel: ObservableObject {
             print("Failed to persist workspaces: \(error)")
         }
     }
+    
+    
+    func renameWorkspace(
+        _ workspace: Workspace,
+        to newName: String
+    ) {
+
+        let trimmedName = newName.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        )
+
+        // Prevent empty workspace names.
+        guard !trimmedName.isEmpty else {
+            return
+        }
+
+        // Find the workspace using its UUID.
+        guard let index = workspaces.firstIndex(
+            where: { $0.id == workspace.id }
+        ) else {
+            return
+        }
+
+        // Avoid unnecessary writes.
+        guard workspaces[index].name != trimmedName else {
+            return
+        }
+
+        // Update workspace name.
+        workspaces[index].name = trimmedName
+
+        // Save changes to JSON.
+        persistWorkspaces()
+
+        print("Workspace renamed to: \(trimmedName)")
+    }
 
     func createWorkspace(name: String = "New Workspace") -> Workspace {
         let newWorkspace = Workspace(
