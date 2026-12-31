@@ -2,8 +2,6 @@
 
 WorkspaceManager is a native macOS application that allows users to create, edit, save and restore workspace configurations directly from the macOS menu bar.
 
-<<<<<<< HEAD
-
 ### Saving a Workspace
 
 ![Saving a Workspace](saveWorkspace.gif)
@@ -11,15 +9,6 @@ WorkspaceManager is a native macOS application that allows users to create, edit
 ### Restoring a Workspace
 
 ![Restoring a Workspace](restoreWorkspace.gif)
-=======
-### Demo Saving a Workspace 
-
-![Saving a Workspace](https://github.com/user-attachments/assets/97ac9be8-8b4a-4a1f-b182-ffda9ba28455)
-
-### Demo Restoring a Workspace
-
-![Restoring a Workspace](https://github.com/user-attachments/assets/81e3e144-0eb0-4ea1-9f3b-929cae5b2da3)
->>>>>>> ef802b8c1e36251f1b1bbeae75d5e20662cae6ff
 
 ## Problem & Motivation
 
