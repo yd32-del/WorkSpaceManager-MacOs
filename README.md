@@ -12,6 +12,26 @@ WorkspaceManager is a native macOS application that allows users to create, edit
 
 ![Restoring a Workspace](restoreWorkspace.gif)
 
+## Installation
+
+Download the latest version of WorkspaceManager from the
+[GitHub Releases](https://github.com/yd32-del/WorkSpaceManager-MacOs/releases/latest) page.
+
+1. Download `WorkspaceManager.zip`.
+2. Extract the ZIP file.
+3. Drag `WorkspaceManager.app` into your Applications folder.
+4. Launch WorkspaceManager.
+5. Grant Accessibility permissions when prompted. (Will be under Systems and App override as of Mac OS 27.3.1)
+
+### Accessibility Permissions
+
+WorkspaceManager requires Accessibility permissions to capture
+and restore application window positions and dimensions.
+
+Enable access under:
+
+**System Settings → Privacy & Security → Accessibility → WorkspaceManager**
+
 ## Problem & Motivation
 
 When switching between different tasks, such as programming, studying or general browsing, I often found myself reopening the same applications and manually rearranging windows to suit my workflow.
