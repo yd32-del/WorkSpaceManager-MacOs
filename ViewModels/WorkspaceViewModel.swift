@@ -18,24 +18,14 @@ final class WorkspaceViewModel: ObservableObject {
     @Published var workspaces: [Workspace] = []
 
     init() {
-
         do {
-            // Attempt to load previously saved workspaces
-            if let savedWorkspaces = try persistence.load() {
-                workspaces = savedWorkspaces
-                print("Loaded \(workspaces.count) workspaces.")
-            } else {
-                // First application launch: use dummy data
-                workspaces = Self.sampleWorkspaces
-                persistWorkspaces()
-            }
-
+            workspaces = try persistence.load() ?? []
         } catch {
             print("Failed to load workspaces: \(error)")
-            workspaces = Self.sampleWorkspaces
+            workspaces = []
         }
     }
-
+    
     private func persistWorkspaces() {
 
         do {
@@ -223,66 +213,5 @@ final class WorkspaceViewModel: ObservableObject {
 
         return "\(baseName) \(number)"
     }
-    // Sample Dummy Data
-    private static let sampleWorkspaces: [Workspace] = [
-        Workspace(
-            name: "Development",
-            windows: [
-
-                WorkspaceWindow(
-                    applicationName: "VS Code",
-                    bundleIdentifier: "com.microsoft.VSCode",
-                    description: "Code Editor",
-                    x: 0, y: 0, width: 0.7, height: 1,
-                    zIndex: 0
-                ),
-
-                WorkspaceWindow(
-                    applicationName: "Terminal",
-                    bundleIdentifier: "com.apple.Terminal",
-                    description: "Command Line",
-                    x: 0.7, y: 0, width: 0.3, height: 0.5,
-                    zIndex: 1
-                ),
-
-                WorkspaceWindow(
-                    applicationName: "Chrome",
-                    bundleIdentifier: "com.google.Chrome",
-                    description: "Documentation",
-                    x: 0.7, y: 0.5, width: 0.3, height: 0.5,
-                    zIndex: 2
-                )
-            ]
-        ),
-
-        Workspace(
-            name: "Productivity",
-            windows: [
-
-                WorkspaceWindow(
-                    applicationName: "Safari",
-                    bundleIdentifier: "com.apple.Safari",
-                    description: "Web browsing",
-                    x: 0, y: 0, width: 0.65, height: 1,
-                    zIndex: 0
-                ),
-
-                WorkspaceWindow(
-                    applicationName: "Calendar",
-                    bundleIdentifier: "com.apple.iCal",
-                    description: "Schedule",
-                    x: 0.65, y: 0, width: 0.35, height: 0.5,
-                    zIndex: 1
-                ),
-
-                WorkspaceWindow(
-                    applicationName: "Notes",
-                    bundleIdentifier: "com.apple.Notes",
-                    description: "Notes",
-                    x: 0.65, y: 0.5, width: 0.35, height: 0.5,
-                    zIndex: 2
-                )
-            ]
-        )
-    ]
+    
 }

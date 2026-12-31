@@ -55,7 +55,7 @@ struct WorkspacePersistenceService {
         guard FileManager.default.fileExists(atPath: fileURL.path) else {
             return nil
         }
-
+        print("JSON location: \(fileURL.path)")
         let data = try Data(contentsOf: fileURL)
 
         let decoder = JSONDecoder()
