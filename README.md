@@ -18,7 +18,7 @@ When switching between different tasks, such as programming, studying or general
 
 This project was also an opportunity to explore native macOS development and learn how applications can interact with the operating system.
 
-I finish the core of the project on the 31st of December 2026. I am about to turn 19. I have no job, nothing to my name. 
+I finish this project on the 31st of December 2026. I am about to turn 19 and starting my second year of uni. I have no job, nothing to my name. 
 Next year, I promise I will make 1 million dollars in ARR and Intern at FAANG. 
 
 ## Features
