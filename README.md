@@ -39,10 +39,6 @@ Next year, I promise I will make 1 million dollars in ARR and Intern at FAANG.
 
 ![Menu Bar](menu-bar.png)
 
-<<<<<<< HEAD
-=======
-
->>>>>>> ef802b8c1e36251f1b1bbeae75d5e20662cae6ff
 ## What I Learnt
 
 ### Native macOS Development
